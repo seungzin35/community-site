@@ -1,5 +1,5 @@
 
-export type GameId = "merge" | "quiz" | "jump" | "tower" | "balloon" | "cards" | "reflex";
+export type GameId = "sudoku" | "typing" | "merge" | "quiz" | "jump" | "tower" | "balloon" | "cards" | "reflex";
 
 export type GameInfo = {
   id: GameId;
@@ -9,9 +9,34 @@ export type GameInfo = {
   howTo: string;
   /** 높을수록 좋은 기록인지 (점수) 낮을수록 좋은지 (시간) */
   higherBetter: boolean;
+  /** 검색 결과에 보일 제목과 설명 (없으면 이름과 요약을 씀) */
+  seoTitle?: string;
+  seoDescription?: string;
 };
 
 export const games: GameInfo[] = [
+  {
+    id: "sudoku",
+    name: "스도쿠",
+    emoji: "🔢",
+    summary: "매일 새 문제, 쉬움·보통·어려움",
+    howTo: "가로줄, 세로줄, 굵은 3×3 칸 안에 1부터 9까지 숫자가 한 번씩만 들어가게 채워요. 칸을 누르고 아래 숫자를 누르면 돼요. '메모'를 켜면 후보 숫자를 작게 적어 둘 수 있어요. 오늘의 스도쿠를 푼 시간이 순위표에 올라가요.",
+    higherBetter: false,
+    seoTitle: "스도쿠 무료 온라인 - 매일 새 문제",
+    seoDescription:
+      "가입 없이 바로 하는 무료 온라인 스도쿠. 쉬움·보통·어려움 난이도와 매일 바뀌는 오늘의 스도쿠, 메모 기능, 푼 시간 순위표까지. 휴대폰에서도 편하게 즐겨요.",
+  },
+  {
+    id: "typing",
+    name: "한글 타자 연습",
+    emoji: "⌨️",
+    summary: "짧은 문장 따라 치고 타수 재기",
+    howTo: "위에 나온 문장을 그대로 따라 치고 Enter를 눌러요. 다섯 문장을 치면 평균 타수와 정확도가 나와요. 기록은 타수 × 정확도로 순위표에 올라가요.",
+    higherBetter: true,
+    seoTitle: "한글 타자 연습 - 타수 측정 무료 타자 게임",
+    seoDescription:
+      "설치 없이 바로 하는 무료 한글 타자 연습. 속담과 짧은 문장을 따라 치면 분당 타수와 정확도를 재 드려요. 내 타자 속도를 순위표에서 비교해 보세요.",
+  },
   {
     id: "merge",
     name: "뭉치 합치기",
@@ -76,11 +101,22 @@ export function getGame(id: string): GameInfo | undefined {
 
 /** 기록을 사람이 읽기 좋게 */
 export function formatRecord(game: GameId, score: number) {
+  if (game === "sudoku") return formatDuration(score);
+  if (game === "typing") return `${score.toLocaleString()}타`;
   if (game === "tower") return `${score.toLocaleString()}층`;
   if (game === "quiz") return `${score.toLocaleString()}일 정답`;
   if (game === "merge" || game === "jump" || game === "balloon") return `${score.toLocaleString()}점`;
   if (game === "cards") return `${(score / 1000).toFixed(1)}초`;
   return `${score}ms`;
+}
+
+/** 3:05 처럼 분:초 */
+export function formatDuration(ms: number) {
+  const total = Math.floor(ms / 1000);
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const sec = String(total % 60).padStart(2, "0");
+  return h ? `${h}:${String(m).padStart(2, "0")}:${sec}` : `${m}:${sec}`;
 }
 
 export type RankEntry = { user_id: string; score: number; plays: number; nickname: string };

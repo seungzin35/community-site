@@ -11,13 +11,15 @@ import { Leaderboard, LeaderboardFallback } from "@/components/games/leaderboard
 import { MergeGame } from "@/components/games/merge-game";
 import { QuizGame } from "@/components/games/quiz-game";
 import { ReflexGame } from "@/components/games/reflex-game";
+import { SudokuGame } from "@/components/games/sudoku-game";
+import { TypingGame } from "@/components/games/typing-game";
 import { TowerGame } from "@/components/games/tower-game";
 import { getCurrentUser } from "@/lib/auth";
 import { games, getGame, type GameId, type GameInfo } from "@/lib/games";
 import { getQuizToday } from "@/lib/games-data";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
-// 게임은 세 개뿐이라 주소를 미리 정해 두고, 순위표만 따로 불러옵니다.
+// 게임 주소는 미리 정해 두고, 순위표만 따로 불러옵니다.
 export const instant = false;
 
 export function generateStaticParams() {
@@ -26,10 +28,20 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/games/[game]">): Promise<Metadata> {
   const game = getGame((await params).game);
-  return game ? { title: game.name, description: `${game.summary}. ${game.howTo}` } : {};
+  if (!game) return {};
+  const title = game.seoTitle ?? game.name;
+  const description = game.seoDescription ?? `${game.summary}. ${game.howTo}`;
+  return {
+    title,
+    description,
+    alternates: { canonical: `/games/${game.id}` },
+    openGraph: { type: "website", locale: "ko_KR", siteName: "뭉치네", title, description, url: `/games/${game.id}` },
+  };
 }
 
 const boards: Record<Exclude<GameId, "quiz">, () => React.ReactNode> = {
+  sudoku: () => <SudokuGame />,
+  typing: () => <TypingGame />,
   merge: () => <MergeGame />,
   jump: () => <JumpGame />,
   tower: () => <TowerGame />,
