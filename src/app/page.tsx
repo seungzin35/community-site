@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { ChevronRight, Clock, Flame, HeartHandshake, Images, MessageSquare, PenLine } from "lucide-react";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -12,6 +13,11 @@ import { levelInfo } from "@/lib/mascot-level";
 import { getPopularPosts, getRecentPosts } from "@/lib/posts";
 import { site } from "@/lib/site";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+
+// 대표 주소는 홈에만 붙여요. (모든 페이지에 붙으면 검색엔진이 다른 페이지를 홈과 같은 페이지로 봐요)
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 function SectionTitle({ icon, title, tone }: { icon: React.ReactNode; title: string; tone: "hot" | "primary" }) {
   return (
