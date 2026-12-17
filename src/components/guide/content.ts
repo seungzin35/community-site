@@ -23,7 +23,7 @@ export function pageKind(pathname: string): PageKind {
 /** 페이지마다 말풍선에 보여 줄 한마디 */
 export const tips: Record<PageKind, string> = {
   home: "안녕하세요! 저는 뭉치예요. 여러분이 글을 쓰고 댓글을 달 때마다 제가 자라요. 오늘의 질문에도 답해 주세요! 처음이라면 '둘러보기'를 눌러 보세요.",
-  board: "이 게시판의 글 목록이에요. 오른쪽 위 '글쓰기'로 새 글을 올리고, 아래 검색창으로 제목을 찾을 수 있어요.",
+  board: "이 게시판의 글 목록이에요. 오른쪽 위 '글쓰기'로 새 글을 올리고, 아래 검색창으로 글을 찾을 수 있어요. 'ㅁㅊ'처럼 초성만 넣어도 돼요.",
   gallery: "사진갤러리예요! 사진을 눌러 크게 보고, '글쓰기'로 내 사진도 자랑해 보세요.",
   anonymous:
     "여기는 익명 고민상담소예요. 닉네임 대신 '익명'으로 보여서 아무도 누가 썼는지 몰라요. 편하게 털어놓고, 다른 분 고민엔 따뜻한 댓글을 남겨 주세요!",
@@ -81,7 +81,7 @@ const allSteps: (DriveStep & { pages: PageKind[] })[] = [
   {
     pages: ["board", "gallery", "anonymous"],
     element: '[data-tour="search"]',
-    popover: { title: "검색", description: "찾고 싶은 글의 제목을 넣어 보세요." },
+    popover: { title: "검색", description: "제목이나 내용을 넣어 보세요. 초성(ㅁㅊ)만 넣어도 찾아줘요." },
   },
   {
     pages: ["post"],

@@ -16,11 +16,11 @@ export function Avatar({
   anonymous = false,
 }: {
   name?: string | null;
-  size?: "sm" | "md";
+  size?: "sm" | "md" | "lg";
   /** 익명이면 뭉치 얼굴을 보여 줘요. */
   anonymous?: boolean;
 }) {
-  const sizes = { sm: "size-7 text-xs", md: "size-9 text-sm" };
+  const sizes = { sm: "size-7 text-xs", md: "size-9 text-sm", lg: "size-14 text-xl" };
   if (anonymous) {
     return (
       <span
