@@ -3,11 +3,15 @@ import { Bell, FileText, MessageCircle } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Avatar } from "@/components/avatar";
+import { LookFigure } from "@/components/fun/look-figure";
+import { MascotCloset } from "@/components/fun/mascot-closet";
 import { NotReady } from "@/components/not-ready";
 import { Pagination } from "@/components/pagination";
 import { EmptyState, PostTable } from "@/components/post-list";
 import { getCurrentUser } from "@/lib/auth";
 import { formatFullDate, formatListDate } from "@/lib/format";
+import { getMyMascot } from "@/lib/fun-data";
+import { lookFromItems } from "@/lib/mascot-items";
 import { getMyComments, getMyPosts, getMyProfile } from "@/lib/my-activity";
 import { PAGE_SIZE } from "@/lib/posts";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -26,8 +30,9 @@ export default async function MyPage({ searchParams }: PageProps<"/me">) {
   const tab = search.tab === "comments" ? "comments" : "posts";
   const page = Math.max(1, Math.floor(Number(search.page)) || 1);
 
-  const [profile, list] = await Promise.all([
+  const [profile, mascot, list] = await Promise.all([
     getMyProfile(user.id),
+    getMyMascot(),
     tab === "posts" ? getMyPosts(user.id, page) : getMyComments(user.id, page),
   ]);
   const totalPages = Math.ceil(list.total / PAGE_SIZE);
@@ -40,7 +45,11 @@ export default async function MyPage({ searchParams }: PageProps<"/me">) {
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <section className="card flex items-center gap-4 p-5">
-        <Avatar name={user.nickname} size="lg" />
+        {mascot ? (
+          <LookFigure look={lookFromItems(mascot.equipped)} className="size-16 shrink-0" />
+        ) : (
+          <Avatar name={user.nickname} size="lg" />
+        )}
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-xl font-extrabold tracking-tight">{user.nickname}</h1>
           {profile.joinedAt && (
@@ -59,6 +68,8 @@ export default async function MyPage({ searchParams }: PageProps<"/me">) {
           <Bell className="size-4" /> 알림
         </Link>
       </section>
+
+      {mascot && <MascotCloset collection={mascot} />}
 
       <nav className="flex gap-1 rounded-xl bg-muted p-1" aria-label="내 활동">
         <Link href="/me" className={tabClass(tab === "posts")} aria-current={tab === "posts" ? "page" : undefined}>

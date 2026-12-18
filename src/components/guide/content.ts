@@ -1,7 +1,7 @@
 import type { DriveStep } from "driver.js";
 
 /** 지금 보고 있는 페이지 종류 */
-export type PageKind = "home" | "board" | "gallery" | "anonymous" | "post" | "write" | "login" | "signup" | "admin" | "question" | "games" | "other";
+export type PageKind = "home" | "board" | "gallery" | "anonymous" | "post" | "write" | "login" | "signup" | "admin" | "question" | "games" | "fun" | "attend" | "me" | "other";
 
 export function pageKind(pathname: string): PageKind {
   if (pathname === "/") return "home";
@@ -10,6 +10,9 @@ export function pageKind(pathname: string): PageKind {
   if (pathname.startsWith("/admin")) return "admin";
   if (pathname.startsWith("/question")) return "question";
   if (pathname.startsWith("/games")) return "games";
+  if (pathname === "/attend") return "attend";
+  if (pathname === "/me") return "me";
+  if (/^\/(fun|fortune|balance|lunch|test|tools)(\/|$)/.test(pathname)) return "fun";
   if (/^\/b\/[^/]+\/write$/.test(pathname) || /^\/b\/[^/]+\/\d+\/edit$/.test(pathname)) return "write";
   if (/^\/b\/[^/]+\/\d+$/.test(pathname)) return "post";
   if (/^\/b\/[^/]+$/.test(pathname)) {
@@ -35,6 +38,9 @@ export const tips: Record<PageKind, string> = {
   question:
     "매일 밤 12시에 제가 새 질문을 내요! 답을 남겨야 다른 사람들의 답이 열리고, 좋아요를 가장 많이 받은 답은 명예의 전당에 올라가요.",
   games: "저랑 게임 한 판 해요! 로그인하고 하면 최고 기록이 순위표에 올라가요. 1등 자리를 지켜 보세요!",
+  fun: "놀이터에 온 걸 환영해요! 운세 뽑고, 밸런스게임 고르고, 친구한테 공유도 해 보세요.",
+  attend: "하루 한 번 도장을 찍어 주세요! 연속으로 오면 저를 꾸밀 수 있는 아이템을 받아요.",
+  me: "여기는 마이페이지예요. 모은 아이템으로 저를 꾸미고, 내가 쓴 글과 댓글도 모아 볼 수 있어요.",
   other: "궁금한 게 있으면 저를 눌러 주세요!",
 };
 

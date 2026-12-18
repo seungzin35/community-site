@@ -8,6 +8,7 @@ const menu = [
   { href: "/admin/reports", label: "신고" },
   { href: "/admin/boards", label: "게시판" },
   { href: "/admin/questions", label: "오늘의 질문" },
+  { href: "/admin/balance", label: "밸런스게임" },
   { href: "/admin/members", label: "회원" },
   { href: "/admin/posts", label: "게시글" },
   { href: "/admin/comments", label: "댓글" },
