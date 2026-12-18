@@ -11,6 +11,7 @@ import { getBoards } from "@/lib/boards";
 import { getMascotState, getTodayQuestion } from "@/lib/community";
 import { levelInfo } from "@/lib/mascot-level";
 import { getPopularPosts, getRecentPosts } from "@/lib/posts";
+import { FUN_ITEMS } from "@/lib/fun/hub";
 import { site } from "@/lib/site";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
@@ -129,6 +130,27 @@ export default async function HomePage() {
           <CommunityCorner />
         </Suspense>
       )}
+
+      <section>
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="text-[17px] font-bold">놀이터</h2>
+          <Link href="/fun" className="flex items-center text-sm text-muted-foreground hover:text-foreground">
+            전체 보기 <ChevronRight className="size-4" />
+          </Link>
+        </div>
+        <ul className="no-scrollbar -mx-4 flex gap-2.5 overflow-x-auto px-4 pb-1">
+          {FUN_ITEMS.slice(0, 7).map((item) => (
+            <li key={item.href} className="shrink-0">
+              <Link href={item.href} className="card flex w-28 flex-col items-center gap-1 px-2 py-3 text-center hover:border-primary">
+                <span className="text-3xl" aria-hidden>
+                  {item.emoji}
+                </span>
+                <span className="text-xs font-semibold leading-tight">{item.name}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="min-w-0 space-y-8">

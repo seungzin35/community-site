@@ -1,7 +1,8 @@
-import { LogOut, Shield } from "lucide-react";
+import { Bell, LogOut, Shield } from "lucide-react";
 import Link from "next/link";
 import { logout } from "@/app/(auth)/actions";
 import { getCurrentUser } from "@/lib/auth";
+import { getUnreadCount } from "@/lib/notifications";
 import { Avatar } from "./avatar";
 
 export function UserMenuFallback() {
@@ -25,6 +26,8 @@ export async function UserMenu() {
     );
   }
 
+  const unread = await getUnreadCount(user.id);
+
   return (
     <div className="flex items-center gap-1">
       {user.role === "admin" && (
@@ -33,10 +36,23 @@ export async function UserMenu() {
           <span className="hidden sm:inline">관리자</span>
         </Link>
       )}
-      <span className="flex items-center gap-2 px-1.5 text-sm font-semibold">
+      <Link
+        href="/notifications"
+        className="btn btn-ghost relative size-9 p-0 text-muted-foreground"
+        title="알림"
+        aria-label={unread > 0 ? `알림 ${unread}개 안 읽음` : "알림"}
+      >
+        <Bell className="size-4" />
+        {unread > 0 && (
+          <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-red-500 px-1 text-[10px] font-bold leading-none text-white">
+            {unread > 99 ? "99+" : unread}
+          </span>
+        )}
+      </Link>
+      <Link href="/me" className="flex items-center gap-2 rounded-lg px-1.5 py-1 text-sm font-semibold hover:bg-muted" title="마이페이지">
         <Avatar name={user.nickname} size="sm" />
         <span className="hidden max-w-28 truncate sm:inline">{user.nickname}</span>
-      </span>
+      </Link>
       <form action={logout}>
         <button type="submit" className="btn btn-ghost size-9 p-0 text-muted-foreground" title="로그아웃" aria-label="로그아웃">
           <LogOut className="size-4" />
