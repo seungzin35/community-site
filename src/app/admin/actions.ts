@@ -242,3 +242,54 @@ export async function deleteQuestion(formData: FormData) {
   revalidatePath("/admin/questions");
   revalidatePath("/question", "layout");
 }
+
+// ───────────── 밸런스게임 ─────────────
+
+/** 한 줄에 "A / B" 형식으로 여러 개 추가 */
+export async function addBalanceQuestions(_: AdminState, formData: FormData): Promise<AdminState> {
+  const admin = await adminClient();
+  if (!admin) return NO_PERMISSION;
+  const lines = String(formData.get("questions") ?? "")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+  if (!lines.length) return { error: "질문을 적어 주세요." };
+  if (lines.length > 100) return { error: "한 번에 100개까지 넣을 수 있어요." };
+  const rows: { option_a: string; option_b: string }[] = [];
+  for (const line of lines) {
+    const [a, b, ...rest] = line.split(/\s+(?:\/|vs|VS)\s+/).map((part) => part.trim());
+    if (!a || !b || rest.length || a.length > 60 || b.length > 60) {
+      return { error: `"A / B" 처럼 써 주세요 (각 60자 이하): "${line.slice(0, 30)}"` };
+    }
+    rows.push({ option_a: a, option_b: b });
+  }
+  const { error } = await admin.supabase.from("balance_questions").insert(rows);
+  if (error) {
+    console.error("밸런스게임 추가 실패:", error.message);
+    return { error: "질문을 추가하지 못했어요." };
+  }
+  revalidatePath("/admin/balance");
+  revalidatePath("/balance");
+  return { message: `질문 ${rows.length}개를 추가했어요.` };
+}
+
+export async function setBalanceActive(formData: FormData) {
+  const admin = await adminClient();
+  if (!admin) return;
+  const id = Number(formData.get("id"));
+  const active = formData.get("active") === "true";
+  const { error } = await admin.supabase.from("balance_questions").update({ is_active: active }).eq("id", id);
+  if (error) console.error("밸런스게임 숨기기 실패:", error.message);
+  revalidatePath("/admin/balance");
+  revalidatePath("/balance");
+}
+
+export async function deleteBalanceQuestion(formData: FormData) {
+  const admin = await adminClient();
+  if (!admin) return;
+  const id = Number(formData.get("id"));
+  const { error } = await admin.supabase.from("balance_questions").delete().eq("id", id);
+  if (error) console.error("밸런스게임 삭제 실패:", error.message);
+  revalidatePath("/admin/balance");
+  revalidatePath("/balance");
+}

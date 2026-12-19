@@ -28,7 +28,7 @@ export function CommentList({ comments, slug, postId, user, myAnonymous = new Se
     Boolean(user && (user.id === comment.author_id || myAnonymous.has(comment.id)));
 
   const item = (comment: Comment, isReply: boolean) => (
-    <div className={`flex gap-3 ${isReply ? "ml-6 rounded-xl bg-muted/60 p-3 sm:ml-12" : ""}`}>
+    <div id={`c${comment.id}`} className={`flex scroll-mt-28 gap-3 ${isReply ? "ml-6 rounded-xl bg-muted/60 p-3 sm:ml-12" : ""}`}>
       {isReply && <CornerDownRight className="mt-1 size-4 shrink-0 text-muted-foreground" />}
       <Avatar name={comment.author?.nickname} size="sm" anonymous={comment.anon_label !== null} />
       <div className="min-w-0 flex-1">

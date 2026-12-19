@@ -1,3 +1,4 @@
+import { getChoseong } from "es-hangul";
 import { supabaseUrl } from "./supabase/config";
 import { createPublicClient } from "./supabase/public";
 import type { Board } from "./boards";
@@ -70,6 +71,30 @@ export async function getBoardBySlug(slug: string): Promise<Board | null> {
   return (data as Board | null) ?? null;
 }
 
+/** 검색어에 자음만 쓴 글자(ㅁ, ㅊ 등)가 있으면 초성 검색으로 봅니다. */
+export function isChosungQuery(query: string) {
+  return /[ㄱ-ㅎ]/.test(query);
+}
+
+/**
+ * 검색 조건을 붙입니다.
+ * - "ㅁㅊㄴ", "뭉ㅊ" 처럼 자음이 섞여 있으면 제목의 초성으로 찾아요. (띄어쓰기 무시)
+ * - 그 밖에는 제목과 내용에서 찾아요.
+ */
+function applySearch<T extends { ilike: (column: string, pattern: string) => T; or: (filters: string) => T }>(
+  request: T,
+  query: string,
+) {
+  if (isChosungQuery(query)) {
+    const chosung = getChoseong(query).replace(/\s/g, "");
+    if (chosung) return request.ilike("title_chosung", `%${chosung}%`);
+  }
+  // ilike 패턴과 or 조건에서 특별한 뜻을 가진 문자는 지웁니다.
+  const safe = query.replace(/[%_\\(),"']/g, " ").trim();
+  if (!safe) return request;
+  return request.or(`title.ilike.%${safe}%,content.ilike.%${safe}%`);
+}
+
 export async function getPosts(boardId: number, page: number, query: string) {
   const supabase = createPublicClient();
   const from = (page - 1) * PAGE_SIZE;
@@ -81,10 +106,7 @@ export async function getPosts(boardId: number, page: number, query: string) {
     .eq("is_notice", false)
     .order("created_at", { ascending: false })
     .range(from, from + PAGE_SIZE - 1);
-  if (query) {
-    // ilike 패턴에서 특별한 뜻을 가진 문자는 지웁니다.
-    request = request.ilike("title", `%${query.replace(/[%_\\]/g, "")}%`);
-  }
+  if (query) request = applySearch(request, query);
 
   const [{ data, count, error }, notices] = await Promise.all([
     request,

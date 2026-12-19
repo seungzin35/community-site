@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next";
 import { cacheLife } from "next/cache";
+import { TEST_TYPE_IDS } from "@/lib/fun/mungchi-test";
+import { TOOLS } from "@/lib/fun/tools";
 import { games } from "@/lib/games";
 import { site } from "@/lib/site";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -16,6 +18,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${site.url}/question/hall`, changeFrequency: "daily", priority: 0.6 },
     { url: `${site.url}/games`, changeFrequency: "weekly", priority: 0.6 },
     ...games.map((game) => ({ url: `${site.url}/games/${game.id}`, changeFrequency: "daily" as const, priority: 0.5 })),
+    { url: `${site.url}/fun`, changeFrequency: "weekly", priority: 0.6 },
+    { url: `${site.url}/fortune`, changeFrequency: "daily", priority: 0.7 },
+    { url: `${site.url}/balance`, changeFrequency: "daily", priority: 0.6 },
+    { url: `${site.url}/lunch`, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${site.url}/test`, changeFrequency: "monthly", priority: 0.6 },
+    ...TEST_TYPE_IDS.map((type) => ({ url: `${site.url}/test/${type}`, changeFrequency: "monthly" as const, priority: 0.4 })),
+    { url: `${site.url}/tools`, changeFrequency: "monthly", priority: 0.6 },
+    ...TOOLS.map((tool) => ({ url: `${site.url}/tools/${tool.id}`, changeFrequency: "monthly" as const, priority: 0.6 })),
   ];
   if (!isSupabaseConfigured) return entries;
 
